@@ -1,0 +1,29 @@
+{
+  "name": "quartavia-documentacao",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MVP de documentação automática de automações Make e n8n",
+  "scripts": {
+    "test:make": "node scripts/test-make-api.js",
+    "test:n8n": "node scripts/test-n8n-api.js",
+    "test:normalizers": "node scripts/test-normalizers.js",
+    "test:supabase": "node scripts/test-supabase.js",
+    "test:auth": "node scripts/test-auth.js",
+    "test:pdf": "node scripts/test-pdf-export.js",
+    "sync:automations": "node scripts/sync-all-automations.js",
+    "resolve:folders": "node scripts/resolve-folders.js",
+    "dev:api": "node server/index.js",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build",
+    "lint:web": "npm --prefix web run lint",
+    "typecheck:web": "npm --prefix web run typecheck"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.3",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1"
+  }
+}
