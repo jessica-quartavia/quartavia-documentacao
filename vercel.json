@@ -8,20 +8,12 @@
     "api/index.js": {
       "maxDuration": 30,
       "includeFiles": "{server/**,src/**}"
-    },
-    "api/[...path].js": {
-      "maxDuration": 30,
-      "includeFiles": "{server/**,src/**}"
     }
   },
   "rewrites": [
     {
-      "source": "/api",
-      "destination": "/api"
-    },
-    {
       "source": "/api/:path*",
-      "destination": "/api/:path*"
+      "destination": "/api"
     },
     {
       "source": "/((?!api(?:/|$)).*)",

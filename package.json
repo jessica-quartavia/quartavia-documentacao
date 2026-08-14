@@ -9,6 +9,7 @@
     "test:normalizers": "node scripts/test-normalizers.js",
     "test:supabase": "node scripts/test-supabase.js",
     "test:auth": "node scripts/test-auth.js",
+    "test:vercel-api-entry": "node scripts/test-vercel-api-entry.js",
     "test:pdf": "node scripts/test-pdf-export.js",
     "sync:automations": "node scripts/sync-all-automations.js",
     "resolve:folders": "node scripts/resolve-folders.js",
