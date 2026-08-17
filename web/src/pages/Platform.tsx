@@ -23,11 +23,26 @@ import {
   type Platform,
 } from "../services/automations";
 
-function docLabel(status: AutomationListItem["documentation_status"]) {
-  if (status === "completed") return "Documentada";
-  if (status === "pending") return "Documentação pendente";
-  if (status === "processing") return "Gerando documentação";
-  return "Erro na documentação";
+function formatShortDate(value: string) {
+  return new Date(value).toLocaleDateString("pt-BR");
+}
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.2" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.2 10.2 13 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function EmptyIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M5 7.5h6M5 10h4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 function FolderIcon() {
@@ -139,27 +154,35 @@ export default function Platform() {
   return (
     <div>
       <BackButton fallback="/" />
-      <div className="page-heading">
-        <PlatformMark platform={current} size={36} />
-        <h1 className="page-title">{current === "make" ? "Make" : "n8n"}</h1>
-      </div>
-      <p className="lede">
-        {current === "n8n"
-          ? "Navegue pelos projetos e abra a documentação de cada fluxo."
-          : "Busque, filtre e abra a documentação de cada fluxo."}
-      </p>
-      {current === "make" ? (
-        <p className="info-note">Make é atualmente a ferramenta mais utilizada pela equipe de Marketing.</p>
-      ) : null}
+      <header className="page-header">
+        <div className="page-heading">
+          <PlatformMark platform={current} size={40} />
+          <div>
+            <h1 className="page-title">{current === "make" ? "Make" : "n8n"}</h1>
+            <p className="lede">
+              {current === "n8n"
+                ? "Navegue pelos projetos e abra a documentação de cada fluxo."
+                : "Busque, filtre e abra a documentação de cada fluxo."}
+            </p>
+          </div>
+        </div>
+        {current === "make" ? (
+          <p className="info-note">Ferramenta mais utilizada pela equipe de Marketing.</p>
+        ) : null}
+      </header>
 
       <div className="toolbar">
-        <input
-          className="search"
-          placeholder="Buscar por nome, pasta ou tag"
-          value={q}
-          onChange={(event) => update({ q: event.target.value })}
-        />
-        <select className="select" value={status} onChange={(event) => update({ status: event.target.value })}>
+        <label className="search-field">
+          <SearchIcon />
+          <input
+            className="search"
+            placeholder="Buscar por nome, pasta ou tag"
+            value={q}
+            onChange={(event) => update({ q: event.target.value })}
+            aria-label="Buscar"
+          />
+        </label>
+        <select className="select" value={status} onChange={(event) => update({ status: event.target.value })} aria-label="Status">
           <option value="all">Todas</option>
           <option value="active">Ativas</option>
           <option value="inactive">Inativas</option>
@@ -188,15 +211,25 @@ export default function Platform() {
       </div>
 
       {!items ? (
-        <div className="state">Carregando fluxos…</div>
+        <div className="skeleton" aria-busy="true" aria-label="Carregando fluxos">
+          <div className="skeleton-line skeleton-line--md" />
+          <div className="skeleton-card" />
+          <div className="skeleton-card" />
+        </div>
       ) : visibleCount === 0 ? (
-        <div className="state">{hasFilters ? "Nenhum resultado para esta busca." : "Nenhum fluxo nesta ferramenta."}</div>
+        <div className="empty-state">
+          <span className="empty-state__icon" aria-hidden="true"><EmptyIcon /></span>
+          <p className="empty-state__title">{hasFilters ? "Nenhum resultado" : "Nenhuma automação"}</p>
+          <p className="empty-state__sub">
+            {hasFilters ? "Ajuste a busca ou os filtros para ver outros fluxos." : "Nenhum fluxo nesta ferramenta."}
+          </p>
+        </div>
       ) : (
         grouped.map((group) => (
           <section className="group" key={group.folder}>
             <header className="group-head">
               <div className="group-head-main">
-                {current === "n8n" ? <FolderIcon /> : null}
+                <FolderIcon />
                 <div>
                   <p className="group-kicker">
                     {isFallbackFolder(group.folder) ? groupNoun : current === "n8n" ? "Projeto" : "Pasta"}
@@ -216,11 +249,15 @@ export default function Platform() {
             <div className="list">
               {group.rows.map((item) => {
                 const tags = displayTags(item.platform, item.tags);
+                const caption = [folderLabel(item.folder_name, item.platform), item.updated_at_source ? formatShortDate(item.updated_at_source) : null]
+                  .filter(Boolean)
+                  .join(" · ");
                 return (
                   <Link className="row" key={item.id} to={`/automations/${item.id}`}>
                     <div>
                       <h3>{displayName(item.name) || item.name}</h3>
                       <div className="chips">
+                        <span className="badge">{item.platform === "make" ? "Make" : "n8n"}</span>
                         <span className="badge">
                           <span className={`dot ${item.active ? "on" : ""}`} />
                           {item.active ? "Ativa" : "Inativa"}
@@ -230,8 +267,8 @@ export default function Platform() {
                             {name}
                           </span>
                         ))}
-                        <span className="badge">{docLabel(item.documentation_status)}</span>
                       </div>
+                      {caption ? <p className="row-caption">{caption}</p> : null}
                     </div>
                   </Link>
                 );

@@ -37,7 +37,12 @@ export default function AutomationDetail() {
     return (
       <div>
         <BackButton fallback="/" />
-        <div className="state">Carregando automação…</div>
+        <div className="skeleton" aria-busy="true" aria-label="Carregando automação">
+          <div className="skeleton-line skeleton-line--lg" />
+          <div className="skeleton-line skeleton-line--md" />
+          <div className="skeleton-card" />
+          <div className="skeleton-card" />
+        </div>
       </div>
     );
   }
@@ -67,23 +72,25 @@ export default function AutomationDetail() {
   }
 
   return (
-    <div>
+    <div className="doc-page">
       <BackButton fallback={`/platform/${item.platform}`} />
-      <div className="header-block">
-        <h1>{title}</h1>
-        <div className="chips">
-          <span className="badge">{item.platform}</span>
-          <span className="badge">
-            <span className={`dot ${item.active ? "on" : ""}`} />
-            {item.active ? "Ativa" : "Inativa"}
-          </span>
-          {tags.map((tag) => (
-            <span className={`badge ${tag === MARKETING_TAG ? "badge--marketing" : ""}`} key={tag}>
-              {tag}
+      <header className="doc-header">
+        <div className="header-block">
+          <h1>{title}</h1>
+          <div className="chips">
+            <span className="badge">{item.platform === "make" ? "Make" : "n8n"}</span>
+            <span className="badge">
+              <span className={`dot ${item.active ? "on" : ""}`} />
+              {item.active ? "Ativa" : "Inativa"}
             </span>
-          ))}
-          {item.documentation_status === "pending" ? <span className="badge">Documentação pendente</span> : null}
-          {item.documentation_status === "error" ? <span className="badge">Erro na documentação</span> : null}
+            {tags.map((tag) => (
+              <span className={`badge ${tag === MARKETING_TAG ? "badge--marketing" : ""}`} key={tag}>
+                {tag}
+              </span>
+            ))}
+            {item.documentation_status === "pending" ? <span className="badge">Documentação pendente</span> : null}
+            {item.documentation_status === "error" ? <span className="badge">Erro na documentação</span> : null}
+          </div>
         </div>
         <div className="header-actions">
           {item.source_url ? (
@@ -101,13 +108,10 @@ export default function AutomationDetail() {
             {pdfError}
           </div>
         ) : null}
-      </div>
+      </header>
 
       <div className="section">
-        <h2>Informações básicas</h2>
         <div className="meta">
-          <span>Plataforma {item.platform}</span>
-          <span>{item.active ? "Ativa" : "Inativa"}</span>
           <span>{item.platform === "n8n" ? "Projeto" : "Pasta"} {folder}</span>
           <span>Criada em {formatDate(item.created_at_source)}</span>
           <span>Atualização {formatDate(item.updated_at_source)}</span>
@@ -115,76 +119,86 @@ export default function AutomationDetail() {
       </div>
 
       {!doc ? (
-        <div className="section state">
-          {item.documentation_status === "error"
-            ? "A documentação desta automação falhou. O restante do catálogo permanece disponível."
-            : "Documentação pendente"}
+        <div className="empty-state">
+          <span className="empty-state__icon" aria-hidden="true"><EmptyDocIcon /></span>
+          <p className="empty-state__title">
+            {item.documentation_status === "error" ? "Documentação indisponível" : "Documentação ausente"}
+          </p>
+          <p className="empty-state__sub">
+            {item.documentation_status === "error"
+              ? "A documentação desta automação falhou. O restante do catálogo permanece disponível."
+              : "A documentação ainda não foi gerada para este fluxo."}
+          </p>
         </div>
       ) : (
         <>
           {doc.summary ? (
-            <section className="section">
+            <section className="doc-lead">
               <h2>O que essa automação faz</h2>
               <p>{doc.summary}</p>
             </section>
           ) : null}
           {doc.purpose ? (
-            <section className="section">
+            <section className="section doc-block">
               <h2>Objetivo</h2>
               <p>{doc.purpose}</p>
             </section>
           ) : null}
           {doc.trigger_description ? (
-            <section className="section">
+            <section className="section doc-block">
               <h2>Como ela começa</h2>
               <p>{doc.trigger_description}</p>
             </section>
           ) : null}
           {doc.flow_description ? (
-            <section className="section">
+            <section className="section doc-block">
               <h2>Como funciona</h2>
               <p>{doc.flow_description}</p>
             </section>
           ) : null}
           {connections.length ? (
-            <section className="section">
-              <h2>Conexões</h2>
+            <section className="section doc-block">
+              <h2>Conexões principais</h2>
               <div className="flow">
                 {connections.map((name, index) => (
                   <span className="flow-item" key={`${name}-${index}`}>
                     {index > 0 ? <span className="arrow">→</span> : null}
-                    <span className="flow-card">{name}</span>
+                    <span className="flow-node">{name}</span>
                   </span>
                 ))}
               </div>
             </section>
           ) : null}
-          {inputs.length ? (
-            <section className="section">
-              <h2>Principais informações utilizadas</h2>
-              <div className="stack">
-                {inputs.map((entry) => (
-                  <div className="flow-card" key={entry}>
-                    {entry}
+          {inputs.length || outputs.length ? (
+            <div className="doc-io">
+              {inputs.length ? (
+                <section className="section doc-block">
+                  <h2>Principais informações utilizadas</h2>
+                  <div className="stack">
+                    {inputs.map((entry) => (
+                      <div className="flow-card" key={entry}>
+                        {entry}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
-          {outputs.length ? (
-            <section className="section">
-              <h2>O que ela produz</h2>
-              <div className="stack">
-                {outputs.map((entry) => (
-                  <div className="flow-card" key={entry}>
-                    {entry}
+                </section>
+              ) : null}
+              {outputs.length ? (
+                <section className="section doc-block">
+                  <h2>O que ela produz</h2>
+                  <div className="stack">
+                    {outputs.map((entry) => (
+                      <div className="flow-card" key={entry}>
+                        {entry}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </section>
+                </section>
+              ) : null}
+            </div>
           ) : null}
           {integrations.length ? (
-            <section className="section">
+            <section className="section doc-block">
               <h2>Integrações</h2>
               <div className="chips">
                 {integrations.map((entry) => (
@@ -196,14 +210,14 @@ export default function AutomationDetail() {
             </section>
           ) : null}
           {observations.length ? (
-            <section className="section">
+            <section className="section doc-block">
               <h2>Informações importantes</h2>
-              <div className="stack">
-                {observations.map((entry) => (
-                  <div className="flow-card" key={entry}>
-                    {entry}
-                  </div>
-                ))}
+              <div className="callout">
+                <div className="stack">
+                  {observations.map((entry) => (
+                    <p key={entry}>{entry}</p>
+                  ))}
+                </div>
               </div>
             </section>
           ) : null}
@@ -228,6 +242,15 @@ function DownloadIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+function EmptyDocIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M4.5 2.5h5.2L12.5 5.3V13a.5.5 0 0 1-.5.5H4.5A.5.5 0 0 1 4 13V3a.5.5 0 0 1 .5-.5Z" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M9.5 2.6V5.5H12" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
 }
